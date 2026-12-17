@@ -1,0 +1,22 @@
+{
+ "frissitve": "2026-12-17",
+ "uj": 2,
+ "leads": [
+  {
+   "datum": "2026-12-17",
+   "nev": "mar del mar",
+   "forras": "MusicBrainz",
+   "info": "indult: 2022",
+   "mufaj": "ska punk, alternative punk, reggae-pop",
+   "link": "https://musicbrainz.org/artist/55c20050-bd8c-40fd-9a0b-b9a9da63a138"
+  },
+  {
+   "datum": "2026-12-17",
+   "nev": "Siddhi",
+   "forras": "MusicBrainz",
+   "info": "indult: 2025",
+   "mufaj": "siddhi hungary tankcsapda rock",
+   "link": "https://musicbrainz.org/artist/d8914661-4801-4f75-b4dc-6a5fa9e740d8"
+  }
+ ]
+}
