@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MasturNation felderítő</title>
+<meta name="color-scheme" content="light dark">
+<style>
+:root{color-scheme:only light;--bg:#fff;--text:#141414;--muted:#55514a;--line:rgba(20,20,20,.16);--accent:#c42b41;--on:#fff}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121212;--text:#eeeae0;--muted:#a9a59b;--line:rgba(238,234,224,.2);--accent:#ff7487;--on:#1a0a0d}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:32px 20px 80px}
+h1{font-size:2rem;line-height:1.15;margin:0 0 8px}
+h2{font-size:1.25rem;margin:40px 0 12px}
+p{margin:0 0 12px;color:var(--muted)}
+a{color:inherit}
+button,.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;background:var(--accent);color:var(--on);border:2px solid var(--accent);border-radius:2px;font:500 1rem system-ui,sans-serif;cursor:pointer;text-decoration:none}
+button.line,.btn.line{background:transparent;color:var(--text);border-color:var(--text)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+#msg{margin-top:12px;min-height:1.6em;color:var(--text)}
+.lead{padding:16px 0;border-top:1px solid var(--line)}
+.lead b{font-size:1.125rem}
+.lead small{display:block;color:var(--muted)}
+.lead .links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:4px}
+.lead .links a{min-height:44px;display:inline-flex;align-items:center}
+.day{margin:32px 0 4px;color:var(--muted);font-size:.9375rem}
+input[type=search]{width:100%;min-height:48px;padding:0 12px;margin:8px 0 8px;border:1px solid var(--text);border-radius:2px;background:transparent;color:var(--text);font:inherit}
+.tags{display:flex;flex-wrap:wrap;gap:8px 20px}
+.tags a{min-height:44px;display:inline-flex;align-items:center}
+details{margin-top:16px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+</style>
+</head>
+<body>
+<main>
+  <h1>MasturNation felderítő</h1>
+  <p id="status">Betöltés...</p>
+  <div class="row">
+    <button id="run" type="button">Keresés indítása</button>
+    <a class="btn line" href="https://github.com/oros-blgh/masturnation-scout/actions/workflows/scout.yml">Futások</a>
+  </div>
+  <p id="msg" role="status"></p>
+  <details id="tokbox">
+    <summary>Egyszeri beállítás az indító gombhoz</summary>
+    <p>A gombhoz kell egy GitHub token, ami csak ehhez a repóhoz ad jogot. A GitHubon: Settings, Developer settings, Personal access tokens, Fine-grained tokens. Repository access: csak a masturnation-scout. Repository permissions: Actions, Read and write. A tokent ide másold, és a telefonod csak ebben a böngészőben tárolja el.</p>
+    <input id="tok" type="search" placeholder="github_pat_..." autocomplete="off">
+    <button class="line" id="save" type="button">Mentés</button>
+  </details>
+
+  <h2>TikTok</h2>
+  <p>A TikTok nem engedi az automata keresést, ezért ezekre a hashtagekre kattintva magad görgethetsz. A jelöltek mellett is van TikTok keresés a nevükre.</p>
+  <div class="tags" id="tags"></div>
+
+  <h2>Talált előadók</h2>
+  <input id="q" type="search" placeholder="Keresés névre vagy műfajra">
+  <div id="list"></div>
+</main>
+<script>
+(function(){
+  var REPO='oros-blgh/masturnation-scout';
+  var tags=['magyarrap','magyarzene','hungarianrap','trapmagyar','újzene','underground','csepel','budapestrap','magyarindie','drill'];
+  document.getElementById('tags').innerHTML=tags.map(function(t){return '<a href="https://www.tiktok.com/tag/'+encodeURIComponent(t)+'" target="_blank" rel="noopener">#'+t+'</a>'}).join('');
+  var $=function(i){return document.getElementById(i)};
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  var data=null;
+  function render(){
+    if(!data)return;
+    var q=($('q').value||'').toLowerCase(),html='',last='';
+    data.leads.forEach(function(l){
+      if(q&&(l.nev+' '+l.mufaj).toLowerCase().indexOf(q)<0)return;
+      if(l.datum!==last){last=l.datum;html+='<div class="day">'+esc(l.datum)+'</div>'}
+      html+='<div class="lead"><b>'+esc(l.nev)+'</b><small>'+esc(l.forras)+', '+esc(l.info)+', '+esc(l.mufaj)+'</small><div class="links"><a href="'+esc(l.link)+'" target="_blank" rel="noopener">Megnyitás</a><a href="https://www.tiktok.com/search?q='+encodeURIComponent(l.nev)+'" target="_blank" rel="noopener">TikTok keresés</a></div></div>';
+    });
+    $('list').innerHTML=html||'<p>Még nincs találat.</p>';
+  }
+  fetch('leads.json?'+Date.now()).then(function(r){return r.json()}).then(function(d){
+    data=d;$('status').textContent='Utolsó futás: '+d.frissitve+', '+d.uj+' új előadó.';render();
+  }).catch(function(){$('status').textContent='Még nem volt futás. Nyomd meg a keresés gombot.'});
+  $('q').addEventListener('input',render);
+  var tok=''; try{tok=localStorage.getItem('mn_tok')||''}catch(e){}
+  if(!tok)$('tokbox').open=true;
+  $('save').addEventListener('click',function(){
+    var v=$('tok').value.trim();if(!v)return;
+    try{localStorage.setItem('mn_tok',v);tok=v;$('tok').value='';$('tokbox').open=false;$('msg').textContent='Elmentve. Most már indíthatod a keresést.'}catch(e){$('msg').textContent='Nem tudtam elmenteni a tokent.'}
+  });
+  $('run').addEventListener('click',function(){
+    if(!tok){$('tokbox').open=true;$('msg').textContent='Előbb add meg a tokent lent.';return}
+    $('msg').textContent='Indítom...';
+    fetch('https://api.github.com/repos/'+REPO+'/actions/workflows/scout.yml/dispatches',{method:'POST',headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({ref:'main'})})
+    .then(function(r){
+      if(r.status===204)$('msg').textContent='Elindult. Nagyjából 3 perc múlva frissítsd az oldalt.';
+      else if(r.status===401||r.status===403||r.status===404)$('msg').textContent='A token nem jó, vagy nincs hozzá jog. Csinálj újat a fenti leírás szerint.';
+      else $('msg').textContent='Nem sikerült, hibakód: '+r.status;
+    }).catch(function(){$('msg').textContent='Nincs kapcsolat.'});
+  });
+})();
+</script>
+</body>
+</html>
