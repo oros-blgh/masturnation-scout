@@ -19,18 +19,15 @@ button,.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24p
 button.line,.btn.line{background:transparent;color:var(--text);border-color:var(--text)}
 button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-#msg{margin-top:12px;min-height:1.6em;color:var(--text)}
 .lead{padding:16px 0;border-top:1px solid var(--line)}
 .lead b{font-size:1.125rem}
 .lead small{display:block;color:var(--muted)}
 .lead .links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:4px}
 .lead .links a{min-height:44px;display:inline-flex;align-items:center}
 .day{margin:32px 0 4px;color:var(--muted);font-size:.9375rem}
-input[type=search]{width:100%;min-height:48px;padding:0 12px;margin:8px 0 8px;border:1px solid var(--text);border-radius:2px;background:transparent;color:var(--text);font:inherit}
+input[type=search]{width:100%;min-height:48px;padding:0 12px;margin:8px 0;border:1px solid var(--text);border-radius:2px;background:transparent;color:var(--text);font:inherit}
 .tags{display:flex;flex-wrap:wrap;gap:8px 20px}
 .tags a{min-height:44px;display:inline-flex;align-items:center}
-details{margin-top:16px}
-summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 </style>
 </head>
 <body>
@@ -38,16 +35,9 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
   <h1>MasturNation felderítő</h1>
   <p id="status">Betöltés...</p>
   <div class="row">
-    <button id="run" type="button">Keresés indítása</button>
-    <a class="btn line" href="https://github.com/oros-blgh/masturnation-scout/actions/workflows/scout.yml">Futások</a>
+    <a class="btn" href="https://github.com/oros-blgh/masturnation-scout/actions/workflows/scout.yml">Keresés indítása</a>
   </div>
-  <p id="msg" role="status"></p>
-  <details id="tokbox">
-    <summary>Egyszeri beállítás az indító gombhoz</summary>
-    <p>A gombhoz kell egy GitHub token, ami csak ehhez a repóhoz ad jogot. A GitHubon: Settings, Developer settings, Personal access tokens, Fine-grained tokens. Repository access: csak a masturnation-scout. Repository permissions: Actions, Read and write. A tokent ide másold, és a telefonod csak ebben a böngészőben tárolja el.</p>
-    <input id="tok" type="search" placeholder="github_pat_..." autocomplete="off">
-    <button class="line" id="save" type="button">Mentés</button>
-  </details>
+  <p style="margin-top:12px">A gomb a GitHubra visz. Ott nyomd meg a "Run workflow" gombot, kb. 3 perc múlva frissítsd ezt az oldalt.</p>
 
   <h2>TikTok</h2>
   <p>A TikTok nem engedi az automata keresést, ezért ezekre a hashtagekre kattintva magad görgethetsz. A jelöltek mellett is van TikTok keresés a nevükre.</p>
@@ -79,22 +69,6 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
     data=d;$('status').textContent='Utolsó futás: '+d.frissitve+', '+d.uj+' új előadó.';render();
   }).catch(function(){$('status').textContent='Még nem volt futás. Nyomd meg a keresés gombot.'});
   $('q').addEventListener('input',render);
-  var tok=''; try{tok=localStorage.getItem('mn_tok')||''}catch(e){}
-  if(!tok)$('tokbox').open=true;
-  $('save').addEventListener('click',function(){
-    var v=$('tok').value.trim();if(!v)return;
-    try{localStorage.setItem('mn_tok',v);tok=v;$('tok').value='';$('tokbox').open=false;$('msg').textContent='Elmentve. Most már indíthatod a keresést.'}catch(e){$('msg').textContent='Nem tudtam elmenteni a tokent.'}
-  });
-  $('run').addEventListener('click',function(){
-    if(!tok){$('tokbox').open=true;$('msg').textContent='Előbb add meg a tokent lent.';return}
-    $('msg').textContent='Indítom...';
-    fetch('https://api.github.com/repos/'+REPO+'/actions/workflows/scout.yml/dispatches',{method:'POST',headers:{'Authorization':'Bearer '+tok,'Accept':'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify({ref:'main'})})
-    .then(function(r){
-      if(r.status===204)$('msg').textContent='Elindult. Nagyjából 3 perc múlva frissítsd az oldalt.';
-      else if(r.status===401||r.status===403||r.status===404)$('msg').textContent='A token nem jó, vagy nincs hozzá jog. Csinálj újat a fenti leírás szerint.';
-      else $('msg').textContent='Nem sikerült, hibakód: '+r.status;
-    }).catch(function(){$('msg').textContent='Nincs kapcsolat.'});
-  });
 })();
 </script>
 </body>
